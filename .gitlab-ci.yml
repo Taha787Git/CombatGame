@@ -1,0 +1,29 @@
+stages:         
+  - build
+  - test
+
+variables:
+  MAVEN_CLI_OPTS: "-B -e -V"
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+cache:
+  key: "$CI_PROJECT_ID"
+  paths:
+    - .m2/repository
+
+build-job:       
+  stage: build
+  image: maven:3.9.14-eclipse-temurin-25-alpine
+  script:
+    - mvn $MAVEN_CLI_OPTS clean compile
+
+unit-test-job:  
+  stage: test  
+  image: maven:3.9.14-eclipse-temurin-25-alpine
+  script:
+    - mvn $MAVEN_CLI_OPTS test
+  artifacts:
+    when: always
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
+
